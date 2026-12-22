@@ -44,8 +44,8 @@ the taskbar clock font, with no background.
 
 ## Screenshots
 
-Taken on the development laptop (Windows 11 26H2, vertical taskbar on the left, battery at
-100 % on AC):
+Taken on the development laptop (Windows 11 26H2, vertical taskbar on the left, running on
+battery):
 
 | Taskbar readout | Battery panel |
 |:---:|:---:|

@@ -201,6 +201,8 @@ User asked for all five (compare with Notmanik/power-tracker, pmudry/wattbar, Pw
 - `build.cmd` now locates `vcvars64.bat` via `vswhere` (any VS edition, works on CI) with the
   old Community path as fallback. `.gitignore` no longer ignores `*.png` (docs images tracked).
 - Rebuilt + tests: 121 passed, app running.
+- Later retook the taskbar/panel/tooltip screenshots on battery (7W red, 99 %, Draw rate 7.5 W,
+  Time left 11 h 53 min) after the charger was unplugged; README caption updated.
 
 ### Not possible from here
 - GitHub repo description/topics need the web UI or `gh`/a token (no gh CLI, no HTTPS

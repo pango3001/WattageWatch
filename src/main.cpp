@@ -372,6 +372,14 @@ void UpdateOverlay() {
         OverlayMetrics m = ComputeOverlay(text.c_str(), dpi);
         if (!g_overlaySurf.Ensure(m.w, m.h)) return;
         g_overlaySurf.Clear();
+        // Layered windows only accept the mouse where alpha > 0. The readout has no
+        // background, so give the invisible backdrop alpha 1/255 (imperceptible) to keep
+        // the whole rect hoverable/clickable instead of just the glyph pixels.
+        {
+            uint32_t* px = (uint32_t*)g_overlaySurf.bits;
+            const size_t n = (size_t)g_overlaySurf.w * g_overlaySurf.h;
+            for (size_t i = 0; i < n; i++) px[i] = 0x01000000u;
+        }
         DrawOverlay(g_overlaySurf.bits, m.w, m.h, text.c_str(), col, dpi);
         g_lastOverlayText = text;
         g_lastOverlayColor = col;

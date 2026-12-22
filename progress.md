@@ -179,6 +179,33 @@ User asked for all five (compare with Notmanik/power-tracker, pmudry/wattbar, Pw
 - Remove `HKCU\...\Run\WattageWatch` (menu toggle or `reg delete`) - currently deleted.
 - Delete `%APPDATA%\WattageWatch\settings.ini` to reset the readout mode.
 
+## 2026-12-22 — session 1 follow-up 4: repo polish, screenshots, docs
+
+### Bug found while taking screenshots
+- After the pill background was removed the readout was only hit-testable on the opaque
+  glyph pixels (layered windows pass the mouse through at alpha 0) - hover/click was flaky.
+- Fix in `UpdateOverlay`: the invisible overlay backdrop is filled with alpha `0x01000000`
+  (1/255, imperceptible) before drawing, so the whole readout rect receives the mouse again.
+  Verified: tooltip appears within 600 ms of hovering anywhere on the readout.
+
+### Added to the repo
+- `docs/preview-readout.png` - strip of the five readout states rendered with the app's own
+  `DrawOverlay` at 2x DPI using sample values (throwaway generator, not committed).
+- `docs/screenshot-{taskbar,panel,tooltip,menu}.png` - real captures from this laptop
+  (vertical taskbar, 100 % on AC).
+- `README.md` rewritten: badges, preview + screenshot table, features, build/run, data sources,
+  resources, layout, credits, license.
+- `LICENSE` (MIT, 2026 pango3001), `.gitattributes`, `.editorconfig`, `CHANGELOG.md` (v0.1.0),
+  `.github/workflows/build.yml` (windows-latest: build.cmd + tests + upload exe artifact),
+  `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.yml`.
+- `build.cmd` now locates `vcvars64.bat` via `vswhere` (any VS edition, works on CI) with the
+  old Community path as fallback. `.gitignore` no longer ignores `*.png` (docs images tracked).
+- Rebuilt + tests: 121 passed, app running.
+
+### Not possible from here
+- GitHub repo description/topics need the web UI or `gh`/a token (no gh CLI, no HTTPS
+  credential stored; SSH only): prepared text handed to the user in chat.
+
 ### Next steps (ask first)
 - Start with Windows: shortcut in `shell:startup` (system-level → needs user OK).
 - Optional: hover sparkline, CSV logging, tray icon legibility tweaks, horizontal-taskbar

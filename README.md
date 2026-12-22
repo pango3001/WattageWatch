@@ -1,46 +1,57 @@
 # Wattage Watch
 
-A tiny native Win32 app that shows live battery charge/discharge info **on the taskbar next to
-the tray**:
+[![build](https://github.com/pango3001/WattageWatch/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/pango3001/WattageWatch/actions/workflows/build.yml)
+![platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6)
+![language](https://img.shields.io/badge/C%2B%2B17-Win32-0059b3)
+![size](https://img.shields.io/badge/exe-215%20KB-lightgrey)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-- a small readout above the tray cluster (vertical taskbar) or left of it (horizontal),
-  drawn in the taskbar clock font (Segoe UI Variable Small 12 px regular) with no background,
-- `9W` / `36W` in **red** (discharging) / **green** (charging), `AC` when plugged in idle,
-- or `7h12` / `45m` / `12h` (time remaining / time to full), switchable,
-- hover it for the full numbers,
-- click it (or the tray icon) for a compact battery info + settings panel:
-  % / Wh, time left, draw or charge rate, full-charge capacity, design capacity, health,
-  cycle count, chemistry — and two buttons to pick what the taskbar readout shows.
+Live battery **wattage** (or time remaining) **on the taskbar, next to the tray** — drawn in
+the taskbar clock font, with no background.
 
-Built with C++17 (Win32 + GDI+ + battery-driver IOCTLs), static CRT, no runtime installs,
-no WMI/COM, no network.
+![Readout states: 9W discharging, 36W charging, AC on AC idle, 7h12 time left, 48m time to full](docs/preview-readout.png)
+
+*Rendered with the app's own drawing code using sample values.*
 
 ## Features
 
-- **Taskbar readout** — always on top of the taskbar, no focus stealing, hidden during
-  full-screen apps, presentation mode, lock screen, and when the taskbar is auto-hidden.
-- **Two modes** — live wattage (red discharging / green charging / grey `AC` idle) or
-  projected time remaining / time to full (`7h12`, `45m`, `12h`).
-- **Time estimate from capacity delta** — once 4+ minutes of continuous charge/discharge are
-  recorded, the estimate averages the remaining-capacity change over a 10-minute window
-  (falls back to the instantaneous gauge rate before that). The gauge rate itself is
-  median-smoothed over 5 samples.
-- **Charger-connected-but-draining alert** — if AC is present yet the battery discharges,
-  a tray notification fires (confirmed over 3 samples) and again when the charge crosses
-  20 % and 10 %. Clicking the notification opens the battery panel.
-- **Low overhead** — battery status is read straight from the battery driver with
-  `IOCTL_BATTERY_QUERY_STATUS` (overlapped I/O with a deadline), sampling pauses while the
-  display is off or the system is suspended, and refreshes immediately on AC plug/unplug and
-  battery device changes. One coalescable 1 s timer (100 ms tolerance). No WMI, no polling
-  threads.
-- **Battery details** — design capacity, full-charge capacity, health %, cycle count and
-  chemistry come from `IOCTL_BATTERY_QUERY_INFORMATION` (no admin needed).
-- **Start with Windows** — optional, from the right-click menu (writes only
-  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\WattageWatch`).
-- **Tray icon** — the tray slot stays blank (invisible placeholder) while the taskbar readout
-  is on screen, so only one readout is ever visible. When the readout can't show (full-screen
-  app, auto-hidden taskbar, lock screen) the slot shows the same coloured text without a
-  background. Hovering it shows the battery tooltip; clicking toggles the panel.
+- **Taskbar readout** — `9W` / `36W` in **red** (discharging) / **green** (charging),
+  `AC` when plugged in and idle, or the projected time: `7h12` / `45m` / `12h`.
+  Sits above the tray cluster (vertical taskbar) or left of it (horizontal), always on top of
+  the taskbar, no focus stealing, hidden during full-screen apps, presentation mode, the lock
+  screen and with an auto-hidden taskbar.
+- **Two modes you can switch** — live wattage or time remaining, remembered between runs.
+- **Hover** for the full numbers: state, %, Wh, rate, time estimate, full/design capacity,
+  health %, cycles.
+- **Click** (readout or tray icon) for the battery panel: % / Wh, progress bar, time left or
+  time to full, rate, full-charge capacity, design capacity, health, cycle count, chemistry,
+  and the two mode buttons.
+- **Charger-connected-but-draining alert** — if AC is present yet the battery discharges, a
+  tray notification fires (confirmed over 3 samples) and again at 20 % and 10 %.
+- **Time estimate from capacity delta** — averages the remaining-capacity change over a
+  rolling 10-minute window (from 4 minutes of data; falls back to the instantaneous gauge
+  rate before that). The gauge rate itself is median-smoothed over 5 samples.
+- **Quiet and small** — battery status comes straight from the battery driver
+  (`IOCTL_BATTERY_QUERY_STATUS`), no WMI/COM, no network, no runtime to install. Sampling
+  pauses while the display is off or the system is suspended and refreshes immediately on
+  AC plug/unplug and battery device changes. One coalescable 1 s timer.
+  ~0.08 % of one core, ~3.6 MB private memory, ~215 KB exe.
+- **Start with Windows** — optional, from the right-click menu (per-user `HKCU\...\Run`
+  entry, off by default).
+- **Tray icon** — stays blank while the readout is on screen so you never see two readouts
+  at once; shows the same coloured text when the readout can't (full-screen, auto-hide,
+  lock screen). Hover for a tooltip, click to toggle the panel.
+
+## Screenshots
+
+Taken on the development laptop (Windows 11 26H2, vertical taskbar on the left, battery at
+100 % on AC):
+
+| Taskbar readout | Battery panel |
+|:---:|:---:|
+| <img src="docs/screenshot-taskbar.png" width="112" alt="Taskbar readout above the tray icons"> | <img src="docs/screenshot-panel.png" width="320" alt="Battery info and settings panel"> |
+| **Hover tooltip** | **Right-click menu** |
+| <img src="docs/screenshot-tooltip.png" width="370" alt="Hover tooltip"> | <img src="docs/screenshot-menu.png" width="340" alt="Context menu"> |
 
 ## Build
 
@@ -48,23 +59,24 @@ no WMI/COM, no network.
 build.cmd
 ```
 
-Calls the VS 2022 `vcvars64.bat`, builds `build\WattageWatch.exe` (~215 KB), then builds and
-runs the unit tests (`build\tests.exe`, 121 checks on the pure model logic). Requires MSVC +
-Windows SDK — no .NET, no external libraries.
+Needs Visual Studio 2022 (or newer) with the C++ toolset and Windows SDK.
+`build.cmd` finds `vcvars64.bat` through `vswhere`, builds `build\WattageWatch.exe` (~215 KB),
+then builds and runs the unit tests (`build\tests.exe`, 121 checks on the pure model logic).
+No .NET, no external libraries.
 
 ## Run
 
-`build\WattageWatch.exe` (single instance; a second launch exits silently).
+`build\WattageWatch.exe` (single instance; a second launch exits silently). No installer.
 
 - **Left-click readout / tray icon**: toggle the battery panel.
-- **Right-click readout / tray icon**: menu — Battery info & settings, Wattage, Time remaining,
-  Start with Windows, Exit.
+- **Right-click readout / tray icon**: menu — Battery info & settings, Wattage, Time
+  remaining, Start with Windows, Exit.
 - **Hover readout**: tooltip with state, %, Wh, rate, time estimate, health, cycles.
 
 ### Settings
 
 The readout mode is stored in `%APPDATA%\WattageWatch\settings.ini`
-(`mode=wattage` or `mode=time`; default is `wattage`). Delete the file to reset.
+(`mode=wattage` or `mode=time`; default `wattage`). Delete the file to reset.
 "Start with Windows" (off by default) is the `WattageWatch` value under
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
@@ -76,25 +88,41 @@ The readout mode is stored in `%APPDATA%\WattageWatch\settings.ini`
 | Full charge capacity, design capacity, cycle count, chemistry, name | `IOCTL_BATTERY_QUERY_INFORMATION` (`BatteryInformation`, `BatteryDeviceName`); capacities refreshed once a minute |
 | AC / display / battery-device events | `RegisterPowerSettingNotification` (`GUID_ACDC_POWER_SOURCE`, `GUID_CONSOLE_DISPLAY_STATE`), `RegisterDeviceNotification` (`GUID_DEVICE_BATTERY`) |
 
-Voltage is not used (the EC pins it near nominal). No temperature was available on the dev
-machine (`root\wmi\BatteryTemperature` returned nothing). A full pack on AC is reported by
+Notes: voltage is not used (the EC pins it near nominal). A full pack on AC is reported by
 the driver as `POWER_ON_LINE | DISCHARGING` with `Rate = 0`; that is treated as AC idle.
 
-## Resource use (measured on the dev laptop, 100 % charge on AC)
+## Resource use
 
-- ~0.08 % of one core at the 1 s poll rate (60 s sample: 46.9 ms CPU total)
-- ~3.6 MB private working set
-- ~215 KB executable, 2 threads, no COM/WMI connections
+Measured on the dev laptop (100 % charge on AC, 60 s idle sample):
 
-## Files
+- **0.08 %** of one core (46.9 ms CPU in 60 s at the 1 s poll rate)
+- **~3.6 MB** private working set
+- **~215 KB** executable, 2 threads, no COM/WMI connections
+
+## Project layout
 
 ```
 src/common.h     shared includes, BatteryInfo struct, small helpers
 src/battery.*    battery-driver sampler, smoothing/estimate/alert logic, formatting
-src/render.*     GDI+ drawing (readout pill, info panel, tray glyph) into 32bpp ARGB buffers
+src/render.*     GDI+ drawing (readout, info panel, tray glyph) into 32bpp ARGB buffers
 src/main.cpp     windows, message loop, tray icon, overlay positioning, panel, settings,
                  power/device notifications, start-with-Windows
 src/app.manifest comctl32 v6 dependency (modern tooltip + menu styling)
 tests/tests.cpp  unit tests for the pure model logic (no battery hardware needed)
+docs/            screenshots and preview images used in this README
 build.cmd        build script (app + tests + run tests)
 ```
+
+## Credits
+
+- [pmudry/wattbar](https://github.com/pmudry/wattbar),
+  [Notmanik/power-tracker](https://github.com/Notmanik/power-tracker) and
+  [brettkcherry/PwrMon](https://github.com/brettkcherry/PwrMon) showed what a battery-wattage
+  tool can do well; some of their ideas (direct driver IOCTLs, capacity-delta estimate,
+  draining alert) are borrowed here.
+- [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) — the classic
+  reference for parking a window over the taskbar.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. ...
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / build
+      placeholder: e.g. Windows 11 26H2 build 26300
+  - type: input
+    id: hardware
+    attributes:
+      label: Laptop / battery (if relevant)
+      placeholder: e.g. ASUS ZenBook UX533FD, C41N1814
+  - type: dropdown
+    id: taskbar
+    attributes:
+      label: Taskbar position
+      options:
+        - Left (vertical)
+        - Right (vertical)
+        - Bottom (horizontal)
+        - Top (horizontal)
+        - Auto-hide / not sure
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or anything else
+      description: Screenshots of the taskbar / panel help a lot.

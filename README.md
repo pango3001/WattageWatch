@@ -9,7 +9,7 @@
 Live battery **wattage** (or time remaining) **on the taskbar, next to the tray** — drawn in
 the taskbar clock font, with no background.
 
-![Readout states: 9W discharging, 36W charging, AC on AC idle, 7h12 time left, 48m time to full](docs/preview-readout.png)
+![Readout states: 9W discharging, 36W charging, AC on AC idle, 7h12 time left, 48m time to full](docs/readout-states.png)
 
 *Rendered with the app's own drawing code using sample values.*
 
@@ -49,9 +49,9 @@ battery):
 
 | Taskbar readout | Battery panel |
 |:---:|:---:|
-| <img src="docs/screenshot-taskbar.png" width="112" alt="Taskbar readout above the tray icons"> | <img src="docs/screenshot-panel.png" width="320" alt="Battery info and settings panel"> |
+| <img src="docs/taskbar.png" width="112" alt="Taskbar readout above the tray icons"> | <img src="docs/panel.png" width="320" alt="Battery info and settings panel"> |
 | **Hover tooltip** | **Right-click menu** |
-| <img src="docs/screenshot-tooltip.png" width="370" alt="Hover tooltip"> | <img src="docs/screenshot-menu.png" width="340" alt="Context menu"> |
+| <img src="docs/tooltip.png" width="370" alt="Hover tooltip"> | <img src="docs/menu.png" width="340" alt="Context menu"> |
 
 ## Build
 
